@@ -22,7 +22,6 @@ clr = ["teal", "orange", "green", "red", "purple", "brown", "blue"]
 
 
 def grade_of(p):
-    # grade from total percentage
     if p >= 80: return "O"
     if p >= 70: return "A+"
     if p >= 60: return "A"
@@ -34,7 +33,6 @@ def grade_of(p):
 
 
 def att_marks(a):
-    # attendance marks from attendance percentage
     if a >= 95: return 5
     if a >= 90: return 4
     if a >= 85: return 3
@@ -44,7 +42,6 @@ def att_marks(a):
 
 
 def status_of(n):
-    # status word from ESE needed (% of ESE maximum)
     if n <= 85: return "On track"
     if n <= 100: return "Stretch"
     return "Out of reach"
@@ -80,7 +77,6 @@ def sgpa_of(df):
 
 
 def bar_chart(names, values, colors, title, ylabel, line=None, line_label=""):
-    # simple bar chart with value labels and an optional dashed target line
     fig, ax = plt.subplots(figsize=(5, 3.5))
     bars = ax.bar(names, values, color=colors)
     ax.bar_label(bars, fmt="%.1f")
@@ -95,7 +91,6 @@ def bar_chart(names, values, colors, title, ylabel, line=None, line_label=""):
     return fig
 
 
-# ---------- data ----------
 t1 = pd.read_csv("data/t1.csv")
 t2 = pd.read_csv("data/t2.csv")
 t1["Short"] = t1["course_name"].map(SHORT)
@@ -103,19 +98,15 @@ t2["Short"] = t2["course_name"].map(SHORT)
 t1["Color"] = clr[:len(t1)]
 t2["Color"] = clr[:len(t2)]
 
-# ---------- sidebar ----------
 st.sidebar.header("Settings")
 target = st.sidebar.slider("Target CGPA", 3.0, 4.0, 3.85, 0.05)
 att = st.sidebar.slider("Expected attendance in T2 (%)", 60, 100, 90)
-exp_ese = st.sidebar.slider("Expected ESE score (% of paper)", 40, 100, 80)
-st.sidebar.write("The expected ESE score only changes the projected SGPA and CGPA. "
-                 "The marks-needed table does not use it.")
 
-# CIA 1 and CIA 2 as percentages
+exp_ese = st.session_state.get("exp_ese", 80)
+
 t2["CIA 1 %"] = t2["cia1_obt"] / t2["cia1_max"] * 100
 t2["CIA 2 %"] = t2["cia2_obt"] / t2["cia2_max"] * 100
 
-# pending T2 parts: attendance marks from the slider, ESE from the expected score (CIA 3 is assumed in the CSV)
 t2["cia4_obt"] = att_marks(att)
 t2["ese_raw_obt"] = exp_ese / 100 * t2["ese_raw_max"]
 
@@ -140,23 +131,27 @@ for cut, gp in [(40, 1.6), (45, 2.0), (50, 2.4), (55, 2.8), (60, 3.2), (70, 3.6)
 
 t2["Need target"] = ese_needed(t2, cutoff)
 t2["Need A+"] = ese_needed(t2, 70)
-# status uses ESE needed as a % of the paper
 t2["ESE needed"] = t2["Need target"] / t2["ese_raw_max"] * 100
 t2["Status"] = t2["ESE needed"].apply(status_of)
 
 # grade points that can be given up: every credit moved from O to A+ costs 0.4
 spare = int((4.0 - req) * c2 / 0.4 + 0.000001)
+drop = []
+left = spare
+for i in t2.sort_values("Need target", ascending=False).index:
+    if t2["credits"][i] <= left:
+        drop.append(i)
+        left = left - t2["credits"][i]
 
 # +0.000001 so that 3.775 is shown as 3.78
 show = lambda x: round(x + 0.000001, 2)
-
 
 st.subheader("Summary")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("T1 SGPA", show(s1), round(show(s1) - target, 2), help="Trimester 1 SGPA and its gap to the target.")
 m2.metric("Required T2 SGPA", show(req), help="SGPA needed in Trimester 2 to reach the target CGPA.")
-m3.metric("Projected T2 SGPA", show(s2), round(show(s2) - show(req), 2), help="Trimester 2 SGPA if you score the expected ESE percentage.")
-m4.metric("Projected CGPA", show(cgpa), round(show(cgpa) - target, 2), help="CGPA after both trimesters.")
+m3.metric("Courses On track", f"{(t2['Status'] == 'On track').sum()} of {len(t2)}", help="Courses where the end sem marks needed are at most 85% of the paper.")
+m4.metric("Subjects that can drop to A+", len(drop) if (cutoff == 80 and req <= 4) else "n/a", help="Hardest papers that can fall from O to A+ and still reach the target CGPA. Each course uses up its credits from a small allowance.")
 
 tab1, tab2, tab3 = st.tabs(["Trimester 1", "Trimester 2", "Overall CGPA"])
 
@@ -210,8 +205,11 @@ with tab2:
     if req > 4:
         st.error("This target CGPA is not reachable, even with grade O in every course.")
     elif cutoff == 80:
-        st.info(f"Grade O in every course gives a T2 SGPA of 4.0. You can drop to A+ in courses worth up to "
-                f"{spare} credits in total and still reach the target CGPA.")
+        names = ", ".join(t2["Short"][drop])
+        st.info(f"Grade O in every course gives a T2 SGPA of 4.0, but the target only needs about {show(req):.2f}. "
+                f"That allows {spare} credits to slip from O to A+. "
+                f"The hardest papers that fit are: {names}. Those only need the A+ marks in the table, "
+                "and every other course still needs the O marks.")
 
     plan = pd.DataFrame({"Course": t2["Short"], "Credits": t2["credits"],
                          "CIA marks": t2["CIA"].round(2).astype(str) + " / " + (50 * t2["total_max"] / 100).astype(str),
@@ -220,7 +218,7 @@ with tab2:
                          f"Needed for A+ (out of {paper})": t2["Need A+"].apply(math.ceil),
                          "Status": t2["Status"]})
     st.table(plan)
-    st.caption(f"CIA marks include CIA 1 to CIA 3 and {att_marks(att)} attendance marks. "
+    st.caption(f"CIA marks include CIA 1, CIA 2, CIA 3 and {att_marks(att)} attendance marks. "
                "Aim for = exact marks rounded up to a whole mark. Needed for A+ is the fallback if O slips. "
                "Status: On track = marks needed are at most 85% of the paper. "
                "Stretch = more than 85% and at most 100%. Out of reach = more than 100%.")
@@ -268,6 +266,8 @@ with tab2:
 
 with tab3:
     st.subheader("Overall CGPA")
+    st.slider("Expected ESE score in T2 (% of paper)", 40, 100, 80, key="exp_ese")
+    st.write("Move this slider to see how the projected SGPA and CGPA change.")
     st.write(f"Required T2 SGPA for a CGPA of {target:.2f} is {show(req):.2f}. "
              f"With the expected ESE score the projected CGPA is {show(cgpa):.2f}.")
 
@@ -306,5 +306,5 @@ with tab3:
     with st.expander("View Course Data"):
         st.write("Trimester 1")
         st.dataframe(t1.drop(columns=["Color"]))
-        st.write("Trimester 2 (CIA 3 assumed, ESE at the expected score)")
+        st.write("Trimester 2 (ESE at the expected score)")
         st.dataframe(t2.drop(columns=["Color"]))
