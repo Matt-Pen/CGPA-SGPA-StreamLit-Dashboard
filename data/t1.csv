@@ -1,0 +1,8 @@
+trimester,course_code,course_name,type,credits,category,cia1_obt,cia1_max,cia2_obt,cia2_max,cia3_obt,cia3_max,cia4_obt,cia4_max,ese_raw_obt,ese_raw_max
+1,MCA301-1,Computer Organization & Design,Theory,3,core,15.5,20,36.5,50,15,20,4,5,76,100
+1,MCA411-1,Advanced Database Technologies,Theory and Practical,4,core,16,20,38,50,17,20,5,5,70,100
+1,MCA302-1,Problem Solving using C,Theory and Practical,1,core,16,20,37,50,17,20,4,5,36,50
+1,MCA413-1,Full Stack Development,Theory and Practical,4,core,18,20,44,50,18,20,5,5,84,100
+1,MTH407-1,Maths for Computer Applications,Theory,3,core,18,20,42,50,17,20,4,5,80,100
+1,HOL101-1,Holistic Education,Theory,1,value_added,17,20,40,50,16,20,4,5,36,50
+1,ISC101-1,Industry & Scientific Communication,Theory,1,additional,17,20,40,50,18,20,4,5,38,50

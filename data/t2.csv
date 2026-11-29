@@ -1,0 +1,7 @@
+trimester,course_code,course_name,type,credits,category,cia1_obt,cia1_max,cia2_obt,cia2_max,cia3_obt,cia3_max,cia4_obt,cia4_max,ese_raw_obt,ese_raw_max
+2,STA407-2,Applied Statistics,Theory,2,core,16,20,38,50,16,20,,5,,50
+2,MCA511-2,Data Structures and Algorithms,Theory and Practical,4,core,18,20,44,50,18,20,,5,,50
+2,MCA501-2,Operating System,Theory,3,core,15,20,36,50,15,20,,5,,50
+2,MCA411-2,Python Programming,Theory and Practical,4,core,17,20,42,50,17,20,,5,,50
+2,MCA401-2,Software Engineering,Theory,2,core,14,20,33,50,14,20,,5,,50
+2,MCA412-2,Research Methodology,Practical,1,core,19,20,45,50,18,20,,5,,50
