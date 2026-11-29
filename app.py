@@ -150,7 +150,7 @@ spare = int((4.0 - req) * c2 / 0.4 + 0.000001)
 # +0.000001 so that 3.775 is shown as 3.78
 show = lambda x: round(x + 0.000001, 2)
 
-# ---------- summary ----------
+
 st.subheader("Summary")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("T1 SGPA", show(s1), round(show(s1) - target, 2), help="Trimester 1 SGPA and its gap to the target.")
@@ -160,7 +160,6 @@ m4.metric("Projected CGPA", show(cgpa), round(show(cgpa) - target, 2), help="CGP
 
 tab1, tab2, tab3 = st.tabs(["Trimester 1", "Trimester 2", "Overall CGPA"])
 
-# ---------- tab 1 ----------
 with tab1:
     st.subheader("Trimester 1 Results")
     best = t1.loc[t1["Percent"].idxmax()]
@@ -200,7 +199,6 @@ with tab1:
         st.pyplot(fig)
     st.caption("Additional courses (ISC) are shown here but are not counted in the SGPA.")
 
-# ---------- tab 2 ----------
 with tab2:
     st.subheader("Trimester 2: Marks You Need in the End Sem")
     paper = int(t2["ese_raw_max"].iloc[0])
@@ -232,7 +230,7 @@ with tab2:
         cia_pct = t2["CIA"] / (50 * t2["total_max"] / 100) * 100
         st.pyplot(bar_chart(t2["Short"], cia_pct, "skyblue", "CIA Marks Before the End Sem",
                             "CIA marks earned (% of CIA maximum)"))
-        st.caption("Includes CIA 1, CIA 2, the assumed CIA 3 and attendance marks.")
+        st.caption("Includes CIA 1, CIA 2, CIA 3 and attendance marks.")
     with col2:
         scol = t2["Status"].map({"On track": "green", "Stretch": "orange", "Out of reach": "red"})
         st.pyplot(bar_chart(t2["Short"], t2["Need target"], scol, "End Sem Marks Needed per Course",
@@ -268,7 +266,6 @@ with tab2:
             st.error("Attendance is below 75%, so the MSE cannot be written.")
         st.write("Pass rules: ESE at least 40%, course total at least 40%, semester at least 50%.")
 
-# ---------- tab 3 ----------
 with tab3:
     st.subheader("Overall CGPA")
     st.write(f"Required T2 SGPA for a CGPA of {target:.2f} is {show(req):.2f}. "
